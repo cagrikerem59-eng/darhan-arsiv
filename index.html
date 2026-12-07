@@ -20,9 +20,9 @@ nav a:hover{color:#ff4545}
 .container{padding:42px 7%}
 .section-title{font-size:26px;margin-bottom:22px}
 .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.toolbar input,.toolbar select,.dev-form input,.dev-form select,.dev-form textarea{background:#1c1d23;color:white;border:1px solid #383942;padding:13px;border-radius:8px;font-size:15px;outline:none}
+.toolbar input,.toolbar select,.dev-form input,.dev-form select,.dev-form textarea,.edit-inline input,.edit-inline select{background:#1c1d23;color:white;border:1px solid #383942;padding:12px;border-radius:8px;font-size:14px;outline:none}
 .toolbar input{flex:1;min-width:220px}
-.toolbar input:focus,.toolbar select:focus,.dev-form input:focus,.dev-form select:focus,.dev-form textarea:focus{border-color:#ff4545}
+.toolbar input:focus,.toolbar select:focus,.dev-form input:focus,.dev-form select:focus,.dev-form textarea:focus,.edit-inline input:focus,.edit-inline select:focus{border-color:#ff4545}
 button{border:0;border-radius:8px;padding:12px 16px;background:#ff4545;color:white;font-weight:bold;cursor:pointer;transition:.2s}
 button:hover{background:#e83232;transform:translateY(-1px)}
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -30,20 +30,29 @@ button.secondary{background:#30313a}
 button.secondary:hover{background:#41434e}
 button.success{background:#1f7a4c}
 button.success:hover{background:#25915b}
+button.warning{background:#8a5a14}
+button.warning:hover{background:#a66c18}
 .category-row{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 25px}
 .category-btn{background:#24252d;color:#ddd;border:1px solid #383942}
 .category-btn.active{background:#ff4545;border-color:#ff4545;color:#fff}
 .video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:25px}
-.video-card{background:#1c1d23;border-radius:12px;overflow:hidden;transition:.25s;position:relative}
+.video-card{background:#1c1d23;border-radius:12px;overflow:hidden;transition:.25s;position:relative;border:1px solid transparent}
 .video-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px #0008}
+.video-card.is-hidden-video{opacity:.65;border-style:dashed;border-color:#ff9f43}
 .video-card video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
 .video-info{padding:16px}
-.video-info h3{font-size:18px;margin-bottom:9px}
+.video-info h3{font-size:18px;margin-bottom:8px}
+.status-tag{display:inline-block;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:6px;margin-bottom:8px}
+.status-public{background:#173b29;color:#6be6a4}
+.status-private{background:#3d2710;color:#ffb86c}
 .video-meta{color:#999;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.view-counter{color:#c5c7d4;font-size:12px;margin-top:8px}
 .card-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
-.card-actions button{padding:8px 11px;font-size:13px}
+.card-actions button{padding:8px 11px;font-size:12px}
 .favorite-btn{background:#30313a}
 .favorite-btn.is-favorite{background:#a92f48}
+.edit-inline{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #2d2f39;gap:8px;flex-direction:column}
+.edit-inline.open{display:flex}
 .empty{display:none;color:#aaa;padding:25px 0;text-align:center}
 .dev-panel{margin-top:42px;padding:24px;background:#18191e;border:1px solid #292a30;border-radius:12px}
 .dev-panel h2{font-size:22px;margin-bottom:8px}
@@ -119,7 +128,7 @@ footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:3
 
   <section class="dev-panel" id="gelistirici-modu">
     <h2>🛠️ Geliştirici / Yönetici Modu</h2>
-    <p>Normal ziyaretçiler bu alanı kullanamaz. Yönetici şifresiyle giriş yaparak site içine yeni video kaydı ekleyebilir, listeyi düzenleyebilir ve kalıcı yayın için hazır JSON/kod çıktısını tek tıkla kopyalayabilirsin.</p>
+    <p>Normal ziyaretçiler bu alanı kullanamaz. Yönetici şifresiyle giriş yaparak video gizleyip açabilir, isim/kategori düzenleyebilir, ortak izlenme sayacını görebilir ve kalıcı yayın için hazır JSON çıktısını kopyalayabilirsin.</p>
 
     <div class="login-row">
       <input type="password" id="devPassword" placeholder="Yönetici şifresini gir" aria-label="Yönetici şifresi">
@@ -168,24 +177,31 @@ footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:3
 </div>
 
 <script>
-const ADMIN_PASSCODE = "9856kvnk"; // Kendi şifrenle değiştir
+const ADMIN_PASSCODE = "9856kvnk";
 const STORAGE_VIDEOS_KEY = "darhanDevVideosV1";
 const STORAGE_FAVS_KEY = "darhanFavorites";
 const STORAGE_ROLE_KEY = "darhanDevRole";
+const COUNTER_NAMESPACE = "darhan-arsiv-cagrikerem59";
 
 const DEFAULT_VIDEOS = [
-  { id: "kalem", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/Kalem.mp4", title: "Dublaj Cio Racon", date: "2026-12-07", category: "Komik anlar" },
-  { id: "tunahaninfaz", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/tunahaninfaz.mp4", title: "Dublaj Cio Ağlama", date: "2026-12-07", category: "Komik anlar" },
-  { id: "video", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/video.mp4", title: "Cinsel Gerilim", date: "2026-12-01", category: "Diğer" },
-  { id: "teslimolayi", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/teslimolayi.mp4", title: "Teslim Olmama Olayı", date: "2025-07-07", category: "Arkadaş ortamı" },
-  { id: "drh", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/drh.mp4", title: "Dublaj Bira Kavga Olayı", date: "2026-12-01", category: "Arkadaş ortamı" },
-  { id: "panky", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/panky.mp4", title: "Panky Olayı", date: "2026-12-01", category: "Diğer" }
+  { id: "kalem", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/Kalem.mp4", title: "Dublaj Cio Racon", date: "2026-12-07", category: "Komik anlar", hidden: false },
+  { id: "tunahaninfaz", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/tunahaninfaz.mp4", title: "Dublaj Cio Ağlama", date: "2026-12-07", category: "Komik anlar", hidden: false },
+  { id: "video", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/video.mp4", title: "Cinsel Gerilim", date: "2026-12-01", category: "Diğer", hidden: false },
+  { id: "teslimolayi", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/teslimolayi.mp4", title: "Teslim Olmama Olayı", date: "2025-07-07", category: "Arkadaş ortamı", hidden: false },
+  { id: "drh", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/drh.mp4", title: "Dublaj Bira Kavga Olayı", date: "2026-12-01", category: "Arkadaş ortamı", hidden: false },
+  { id: "panky", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/panky.mp4", title: "Panky Olayı", date: "2026-12-01", category: "Diğer", hidden: false }
 ];
 
-let videos = JSON.parse(localStorage.getItem(STORAGE_VIDEOS_KEY) || "null") || [...DEFAULT_VIDEOS];
+let videos = (JSON.parse(localStorage.getItem(STORAGE_VIDEOS_KEY) || "null") || [...DEFAULT_VIDEOS]).map(v => ({
+  hidden: false,
+  ...v
+}));
 let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || "[]");
 let isDev = sessionStorage.getItem(STORAGE_ROLE_KEY) === "1";
 let activeCategory = "all";
+let editingId = null;
+let globalCounts = {};
+const countedInSession = new Set();
 
 const grid = document.getElementById("videoGrid");
 const searchInput = document.getElementById("videoSearch");
@@ -201,6 +217,43 @@ const logoutDevBtn = document.getElementById("logoutDevBtn");
 const devWorkspace = document.getElementById("devWorkspace");
 const addVideoForm = document.getElementById("addVideoForm");
 const jsonOutput = document.getElementById("jsonOutput");
+
+function sanitizeCounterKey(id) {
+  return String(id || "video").toLowerCase().replace(/[^a-z0-9_-]/g, "-").slice(0, 60) || "video";
+}
+
+async function fetchCounter(id, shouldIncrement = false) {
+  const key = sanitizeCounterKey(id);
+  const endpoint = shouldIncrement
+    ? `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${key}/up`
+    : `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${key}`;
+  try {
+    const res = await fetch(endpoint, { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const val = typeof data.count === "number" ? data.count : (typeof data.value === "number" ? data.value : null);
+    if (typeof val === "number") {
+      globalCounts[id] = val;
+      if (isDev) renderVideos();
+      return val;
+    }
+  } catch {
+    return globalCounts[id] ?? null;
+  }
+  return null;
+}
+
+async function loadAllCounters() {
+  await Promise.all(videos.map(v => fetchCounter(v.id, false)));
+}
+
+function recordView(id) {
+  if (countedInSession.has(id)) return;
+  countedInSession.add(id);
+  globalCounts[id] = (globalCounts[id] || 0) + 1;
+  if (isDev) renderVideos();
+  fetchCounter(id, true);
+}
 
 function saveVideos() {
   localStorage.setItem(STORAGE_VIDEOS_KEY, JSON.stringify(videos));
@@ -218,6 +271,7 @@ function syncRoleUI() {
   loginDevBtn.style.display = isDev ? "none" : "inline-block";
   logoutDevBtn.style.display = isDev ? "inline-block" : "none";
   devPassword.style.display = isDev ? "none" : "inline-block";
+  if (!isDev) editingId = null;
   renderVideos();
 }
 
@@ -233,6 +287,7 @@ function formatDateTR(isoDate) {
 }
 
 function openCinema(item) {
+  recordView(item.id);
   cinemaVideo.src = item.url;
   document.getElementById("cinemaTitle").textContent = item.title;
   document.getElementById("cinemaDate").textContent = formatDateTR(item.date);
@@ -245,6 +300,15 @@ function closeCinema() {
   cinemaVideo.removeAttribute("src");
   cinemaVideo.load();
   modal.classList.remove("open");
+}
+
+function toggleHidden(id) {
+  if (!isDev) return;
+  const target = videos.find(v => v.id === id);
+  if (!target) return;
+  target.hidden = !target.hidden;
+  saveVideos();
+  renderVideos();
 }
 
 function deleteVideo(id) {
@@ -267,6 +331,7 @@ function renderVideos() {
   });
 
   const filtered = list.filter(item => {
+    if (!isDev && item.hidden) return false;
     const matchesText = item.title.toLocaleLowerCase("tr-TR").includes(query);
     const matchesCategory =
       activeCategory === "all" ||
@@ -282,7 +347,7 @@ function renderVideos() {
     const isFav = favorites.includes(item.id);
 
     const card = document.createElement("article");
-    card.className = "video-card";
+    card.className = "video-card" + (item.hidden ? " is-hidden-video" : "");
 
     const video = document.createElement("video");
     video.controls = true;
@@ -291,9 +356,17 @@ function renderVideos() {
     source.src = item.url;
     source.type = "video/mp4";
     video.appendChild(source);
+    video.addEventListener("play", () => recordView(item.id), { once: true });
 
     const info = document.createElement("div");
     info.className = "video-info";
+
+    if (isDev) {
+      const badge = document.createElement("span");
+      badge.className = "status-tag " + (item.hidden ? "status-private" : "status-public");
+      badge.textContent = item.hidden ? "🔒 Gizli" : "🌐 Herkese Açık";
+      info.appendChild(badge);
+    }
 
     const h3 = document.createElement("h3");
     h3.textContent = item.title;
@@ -305,6 +378,16 @@ function renderVideos() {
     const dateSpan = document.createElement("span");
     dateSpan.textContent = formatDateTR(item.date);
     meta.append(catSpan, dateSpan);
+
+    info.append(h3, meta);
+
+    if (isDev) {
+      const counterLine = document.createElement("div");
+      counterLine.className = "view-counter";
+      const countVal = globalCounts[item.id] ?? 0;
+      counterLine.textContent = `▶ Ortak İzlenme: ${countVal}`;
+      info.appendChild(counterLine);
+    }
 
     const actions = document.createElement("div");
     actions.className = "card-actions";
@@ -330,14 +413,65 @@ function renderVideos() {
     actions.append(favBtn, cinemaBtn);
 
     if (isDev) {
+      const hideBtn = document.createElement("button");
+      hideBtn.type = "button";
+      hideBtn.className = "warning";
+      hideBtn.textContent = item.hidden ? "👁 Herkese Aç" : "🙈 Gizle";
+      hideBtn.addEventListener("click", () => toggleHidden(item.id));
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "secondary";
+      editBtn.textContent = "✏️ Düzenle";
+      editBtn.addEventListener("click", () => {
+        editingId = editingId === item.id ? null : item.id;
+        renderVideos();
+      });
+
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.textContent = "🗑 Sil";
       delBtn.addEventListener("click", () => deleteVideo(item.id));
-      actions.appendChild(delBtn);
+
+      actions.append(hideBtn, editBtn, delBtn);
     }
 
-    info.append(h3, meta, actions);
+    info.appendChild(actions);
+
+    if (isDev && editingId === item.id) {
+      const editBox = document.createElement("div");
+      editBox.className = "edit-inline open";
+
+      const titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.value = item.title;
+      titleInput.placeholder = "Video başlığı";
+
+      const catSelect = document.createElement("select");
+      ["Arkadaş ortamı", "Komik anlar", "Oyun", "Diğer"].forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        if (cat === item.category) opt.selected = true;
+        catSelect.appendChild(opt);
+      });
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "success";
+      saveBtn.textContent = "Kaydet";
+      saveBtn.addEventListener("click", () => {
+        item.title = titleInput.value.trim() || item.title;
+        item.category = catSelect.value;
+        editingId = null;
+        saveVideos();
+        renderVideos();
+      });
+
+      editBox.append(titleInput, catSelect, saveBtn);
+      info.appendChild(editBox);
+    }
+
     card.append(video, info);
     grid.appendChild(card);
   });
@@ -354,6 +488,7 @@ loginDevBtn.addEventListener("click", () => {
     devPassword.value = "";
     syncRoleUI();
     syncJsonOutput();
+    loadAllCounters();
   } else {
     alert("Şifre yanlış kanka.");
   }
@@ -385,16 +520,19 @@ addVideoForm.addEventListener("submit", e => {
     .replace(/[^a-z0-9ğüşıöç]+/gi, "-")
     .replace(/^-|-$/g, "") || "video";
 
-  videos.unshift({
+  const newItem = {
     id: `${slug}-${Date.now()}`,
     url,
     title,
     date,
-    category
-  });
+    category,
+    hidden: false
+  };
 
+  videos.unshift(newItem);
   saveVideos();
   renderVideos();
+  fetchCounter(newItem.id, false);
   addVideoForm.reset();
   alert("Video listeye eklendi!");
 });
@@ -424,6 +562,7 @@ document.getElementById("resetDefaultBtn").addEventListener("click", () => {
   videos = [...DEFAULT_VIDEOS];
   saveVideos();
   renderVideos();
+  loadAllCounters();
 });
 
 document.getElementById("closeModal").addEventListener("click", closeCinema);
@@ -454,6 +593,7 @@ document.getElementById("showAllBtn").addEventListener("click", () => {
 
 syncJsonOutput();
 syncRoleUI();
+loadAllCounters();
 </script>
 </body>
 </html>
