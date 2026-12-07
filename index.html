@@ -9,22 +9,27 @@
 body{background:#101114;color:#fff;font-family:Arial,sans-serif}
 header{background:#18191e;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292a30;gap:20px}
 .logo{font-size:25px;font-weight:bold;color:#ff4545}
-nav{display:flex;gap:22px;flex-wrap:wrap}
+nav{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
 nav a{color:#ddd;text-decoration:none;transition:.3s}
 nav a:hover{color:#ff4545}
+.role-badge{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:bold;background:#262832;color:#ccc;border:1px solid #3a3c48}
+.role-badge.dev{background:#2a1418;color:#ff7878;border-color:#ff4545}
 .hero{padding:65px 7%;background:linear-gradient(120deg,#25252d,#111114)}
 .hero h1{font-size:38px;margin-bottom:15px}
 .hero p{color:#aaa;font-size:16px;line-height:1.7}
 .container{padding:42px 7%}
 .section-title{font-size:26px;margin-bottom:22px}
 .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.toolbar input,.toolbar select{background:#1c1d23;color:white;border:1px solid #383942;padding:13px;border-radius:8px;font-size:15px;outline:none}
+.toolbar input,.toolbar select,.dev-form input,.dev-form select,.dev-form textarea{background:#1c1d23;color:white;border:1px solid #383942;padding:13px;border-radius:8px;font-size:15px;outline:none}
 .toolbar input{flex:1;min-width:220px}
-.toolbar input:focus,.toolbar select:focus{border-color:#ff4545}
+.toolbar input:focus,.toolbar select:focus,.dev-form input:focus,.dev-form select:focus,.dev-form textarea:focus{border-color:#ff4545}
 button{border:0;border-radius:8px;padding:12px 16px;background:#ff4545;color:white;font-weight:bold;cursor:pointer;transition:.2s}
 button:hover{background:#e83232;transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 button.secondary{background:#30313a}
 button.secondary:hover{background:#41434e}
+button.success{background:#1f7a4c}
+button.success:hover{background:#25915b}
 .category-row{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 25px}
 .category-btn{background:#24252d;color:#ddd;border:1px solid #383942}
 .category-btn.active{background:#ff4545;border-color:#ff4545;color:#fff}
@@ -35,12 +40,25 @@ button.secondary:hover{background:#41434e}
 .video-info{padding:16px}
 .video-info h3{font-size:18px;margin-bottom:9px}
 .video-meta{color:#999;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.card-actions{display:flex;gap:8px;margin-top:13px}
+.card-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
 .card-actions button{padding:8px 11px;font-size:13px}
 .favorite-btn{background:#30313a}
 .favorite-btn.is-favorite{background:#a92f48}
 .empty{display:none;color:#aaa;padding:25px 0;text-align:center}
-.info-box{margin-top:42px;padding:20px;background:#18191e;border:1px solid #292a30;border-radius:12px;color:#aaa;font-size:14px;line-height:1.6}
+.dev-panel{margin-top:42px;padding:24px;background:#18191e;border:1px solid #292a30;border-radius:12px}
+.dev-panel h2{font-size:22px;margin-bottom:8px}
+.dev-panel>p{color:#aaa;font-size:14px;line-height:1.6;margin-bottom:18px}
+.login-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.login-row input{background:#1c1d23;color:#fff;border:1px solid #383942;padding:12px 14px;border-radius:8px;font-size:14px;outline:none;min-width:220px}
+.login-row input:focus{border-color:#ff4545}
+.dev-workspace{display:none;margin-top:20px;padding-top:20px;border-top:1px solid #2a2c35}
+.dev-workspace.active{display:block}
+.dev-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dev-form .wide{grid-column:1/-1}
+.dev-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.export-box{margin-top:18px}
+.export-box textarea{width:100%;min-height:130px;font-family:monospace;font-size:13px;line-height:1.5}
+.hint{font-size:12px;color:#999;margin-top:12px;line-height:1.6}
 footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:35px}
 .modal{display:none;position:fixed;inset:0;background:#000e;z-index:1000;align-items:center;justify-content:center;padding:24px}
 .modal.open{display:flex}
@@ -49,7 +67,7 @@ footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:3
 .modal h2{margin:12px 0 5px}
 .modal p{color:#aaa;font-size:14px}
 .close-modal{position:absolute;right:0;top:-45px;background:#30313a;font-size:20px;padding:8px 14px}
-@media(max-width:650px){header{flex-direction:column}.hero h1{font-size:28px}.container{padding:30px 5%}.toolbar{flex-direction:column}.toolbar input,.toolbar select{width:100%}}
+@media(max-width:650px){header{flex-direction:column}.hero h1{font-size:28px}.container{padding:30px 5%}.dev-form{grid-template-columns:1fr}.dev-form .wide{grid-column:auto}.toolbar{flex-direction:column}.toolbar input,.toolbar select{width:100%}}
 </style>
 </head>
 <body>
@@ -58,7 +76,9 @@ footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:3
   <nav>
     <a href="#">Ana Sayfa</a>
     <a href="#videolar">Videolar</a>
+    <a href="#gelistirici-modu">Yönetici</a>
     <a href="#hakkimizda">Hakkımızda</a>
+    <span class="role-badge" id="roleBadge">Rol: İzleyici</span>
   </nav>
 </header>
 
@@ -97,9 +117,43 @@ footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:3
   <p class="empty" id="noResult">Bu aramaya uygun video bulunamadı.</p>
   <div class="video-grid" id="videoGrid"></div>
 
-  <div class="info-box">
-    Arşiv yalnızca yönetici tarafından güncellenir; ziyaretçiler videoları izleyebilir ve kendi favori listelerini kaydedebilir.
-  </div>
+  <section class="dev-panel" id="gelistirici-modu">
+    <h2>🛠️ Geliştirici / Yönetici Modu</h2>
+    <p>Normal ziyaretçiler bu alanı kullanamaz. Yönetici şifresiyle giriş yaparak site içine yeni video kaydı ekleyebilir, listeyi düzenleyebilir ve kalıcı yayın için hazır JSON/kod çıktısını tek tıkla kopyalayabilirsin.</p>
+
+    <div class="login-row">
+      <input type="password" id="devPassword" placeholder="Yönetici şifresini gir" aria-label="Yönetici şifresi">
+      <button type="button" id="loginDevBtn">Geliştirici Modunu Aç</button>
+      <button type="button" class="secondary" id="logoutDevBtn" style="display:none">Çıkış Yap (İzleyici Rolü)</button>
+    </div>
+
+    <div class="dev-workspace" id="devWorkspace">
+      <form class="dev-form" id="addVideoForm">
+        <input type="text" id="newTitle" placeholder="Video başlığı (ör. Halısaha Golü)" required>
+        <input type="date" id="newDate" required>
+        <select id="newCategory">
+          <option value="Arkadaş ortamı">Arkadaş ortamı</option>
+          <option value="Komik anlar">Komik anlar</option>
+          <option value="Oyun">Oyun</option>
+          <option value="Diğer">Diğer</option>
+        </select>
+        <input type="text" id="newFileName" placeholder="Releases dosya adı (ör. halisaha.mp4)">
+        <input class="wide" type="url" id="newUrl" placeholder="GitHub Releases video bağlantısı (https://github.com/.../releases/download/.../video.mp4)" required>
+        <button class="wide" type="submit">Listeye Video Ekle</button>
+      </form>
+
+      <div class="dev-actions">
+        <button type="button" class="success" id="copyJsonBtn">videos.json Kopyala</button>
+        <button type="button" class="secondary" id="downloadJsonBtn">videos.json İndir</button>
+        <button type="button" class="secondary" id="resetDefaultBtn">Varsayılan Listeye Dön</button>
+      </div>
+
+      <div class="export-box">
+        <p class="hint">Eklediğin videolar şu an tarayıcıda anında görünür. Tüm arkadaşlarının kalıcı olarak görmesi için <b>videos.json</b> dosyasını indirip GitHub reponun ana dizinine yükleyebilirsin (veya "Kopyala" ile alıp doğrudan paylaşabilirsin).</p>
+        <textarea id="jsonOutput" readonly aria-label="Güncel video listesi çıktısı"></textarea>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer id="hakkimizda">© 2026 DARHAN ARŞİVYUM | Güzel anılar unutulmaz.</footer>
@@ -114,16 +168,24 @@ footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:3
 </div>
 
 <script>
-// GitHub Releases'taki dosya bağlantılarını "url" alanına yaz.
-// Yerelde test ederken "videolar/Kalem.mp4" gibi yerel yol da verebilirsin.
-const VIDEOS = [
+const ADMIN_PASSCODE = "darhan2026"; // Kendi şifrenle değiştir
+const STORAGE_VIDEOS_KEY = "darhanDevVideosV1";
+const STORAGE_FAVS_KEY = "darhanFavorites";
+const STORAGE_ROLE_KEY = "darhanDevRole";
+
+const DEFAULT_VIDEOS = [
   { id: "kalem", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/Kalem.mp4", title: "Dublaj Cio Racon", date: "2026-12-07", category: "Komik anlar" },
   { id: "tunahaninfaz", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/tunahaninfaz.mp4", title: "Dublaj Cio Ağlama", date: "2026-12-07", category: "Komik anlar" },
   { id: "video", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/video.mp4", title: "Cinsel Gerilim", date: "2026-12-01", category: "Diğer" },
-  { id: "teslimolayi", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/teslimolayi.mp4", title: "Teslim Olmama Olayı", date: "2025-07-07", category: "Arkadaş ortamı" },
+  { id: "teslimolayi", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/teslimolayı.mp4", title: "Teslim Olmama Olayı", date: "2025-07-07", category: "Arkadaş ortamı" },
   { id: "drh", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/drh.mp4", title: "Dublaj Bira Kavga Olayı", date: "2026-12-01", category: "Arkadaş ortamı" },
   { id: "panky", url: "https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/panky.mp4", title: "Panky Olayı", date: "2026-12-01", category: "Diğer" }
 ];
+
+let videos = JSON.parse(localStorage.getItem(STORAGE_VIDEOS_KEY) || "null") || [...DEFAULT_VIDEOS];
+let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || "[]");
+let isDev = sessionStorage.getItem(STORAGE_ROLE_KEY) === "1";
+let activeCategory = "all";
 
 const grid = document.getElementById("videoGrid");
 const searchInput = document.getElementById("videoSearch");
@@ -132,12 +194,37 @@ const categoryFilter = document.getElementById("categoryFilter");
 const noResult = document.getElementById("noResult");
 const modal = document.getElementById("cinemaModal");
 const cinemaVideo = document.getElementById("cinemaVideo");
+const roleBadge = document.getElementById("roleBadge");
+const devPassword = document.getElementById("devPassword");
+const loginDevBtn = document.getElementById("loginDevBtn");
+const logoutDevBtn = document.getElementById("logoutDevBtn");
+const devWorkspace = document.getElementById("devWorkspace");
+const addVideoForm = document.getElementById("addVideoForm");
+const jsonOutput = document.getElementById("jsonOutput");
 
-let activeCategory = "all";
-let favorites = JSON.parse(localStorage.getItem("darhanFavorites") || "[]");
+function saveVideos() {
+  localStorage.setItem(STORAGE_VIDEOS_KEY, JSON.stringify(videos));
+  syncJsonOutput();
+}
 
 function saveFavorites() {
-  localStorage.setItem("darhanFavorites", JSON.stringify(favorites));
+  localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
+}
+
+function syncRoleUI() {
+  roleBadge.textContent = isDev ? "Rol: Geliştirici / Yönetici" : "Rol: İzleyici";
+  roleBadge.classList.toggle("dev", isDev);
+  devWorkspace.classList.toggle("active", isDev);
+  loginDevBtn.style.display = isDev ? "none" : "inline-block";
+  logoutDevBtn.style.display = isDev ? "inline-block" : "none";
+  devPassword.style.display = isDev ? "none" : "inline-block";
+  renderVideos();
+}
+
+function syncJsonOutput() {
+  if (jsonOutput) {
+    jsonOutput.value = JSON.stringify(videos, null, 2);
+  }
 }
 
 function formatDateTR(isoDate) {
@@ -160,11 +247,20 @@ function closeCinema() {
   modal.classList.remove("open");
 }
 
+function deleteVideo(id) {
+  if (!isDev) return;
+  videos = videos.filter(v => v.id !== id);
+  favorites = favorites.filter(f => f !== id);
+  saveVideos();
+  saveFavorites();
+  renderVideos();
+}
+
 function renderVideos() {
   const query = searchInput.value.toLocaleLowerCase("tr-TR").trim();
   const selectedCategory = categoryFilter.value;
 
-  const list = [...VIDEOS].sort((a, b) => {
+  const list = [...videos].sort((a, b) => {
     const da = a.date || "2000-01-01";
     const db = b.date || "2000-01-01";
     return dateSort.value === "oldest" ? da.localeCompare(db) : db.localeCompare(da);
@@ -232,6 +328,15 @@ function renderVideos() {
     cinemaBtn.addEventListener("click", () => openCinema(item));
 
     actions.append(favBtn, cinemaBtn);
+
+    if (isDev) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "🗑 Sil";
+      delBtn.addEventListener("click", () => deleteVideo(item.id));
+      actions.appendChild(delBtn);
+    }
+
     info.append(h3, meta, actions);
     card.append(video, info);
     grid.appendChild(card);
@@ -241,6 +346,85 @@ function renderVideos() {
     btn.classList.toggle("active", btn.dataset.category === activeCategory);
   });
 }
+
+loginDevBtn.addEventListener("click", () => {
+  if (devPassword.value === ADMIN_PASSCODE) {
+    isDev = true;
+    sessionStorage.setItem(STORAGE_ROLE_KEY, "1");
+    devPassword.value = "";
+    syncRoleUI();
+    syncJsonOutput();
+  } else {
+    alert("Şifre yanlış kanka.");
+  }
+});
+
+logoutDevBtn.addEventListener("click", () => {
+  isDev = false;
+  sessionStorage.removeItem(STORAGE_ROLE_KEY);
+  syncRoleUI();
+});
+
+addVideoForm.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!isDev) return;
+
+  const title = document.getElementById("newTitle").value.trim();
+  const date = document.getElementById("newDate").value;
+  const category = document.getElementById("newCategory").value;
+  const fileName = document.getElementById("newFileName").value.trim();
+  let url = document.getElementById("newUrl").value.trim();
+
+  if (!url && fileName) {
+    url = `https://github.com/cagrikerem59-eng/darhan-arsiv/releases/download/v1.0/${encodeURIComponent(fileName)}`;
+  }
+  if (!title || !date || !url) return;
+
+  const slug = title
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[^a-z0-9ğüşıöç]+/gi, "-")
+    .replace(/^-|-$/g, "") || "video";
+
+  videos.unshift({
+    id: `${slug}-${Date.now()}`,
+    url,
+    title,
+    date,
+    category
+  });
+
+  saveVideos();
+  renderVideos();
+  addVideoForm.reset();
+  alert("Video listeye eklendi!");
+});
+
+document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(jsonOutput.value);
+    alert("JSON listesi kopyalandı!");
+  } catch {
+    jsonOutput.select();
+    document.execCommand("copy");
+    alert("JSON listesi kopyalandı!");
+  }
+});
+
+document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+  const blob = new Blob([jsonOutput.value], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "videos.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+  if (!confirm("Varsayılan video listesine dönmek istediğine emin misin?")) return;
+  videos = [...DEFAULT_VIDEOS];
+  saveVideos();
+  renderVideos();
+});
 
 document.getElementById("closeModal").addEventListener("click", closeCinema);
 modal.addEventListener("click", e => { if (e.target === modal) closeCinema(); });
@@ -268,7 +452,8 @@ document.getElementById("showAllBtn").addEventListener("click", () => {
   renderVideos();
 });
 
-renderVideos();
+syncJsonOutput();
+syncRoleUI();
 </script>
 </body>
 </html>
