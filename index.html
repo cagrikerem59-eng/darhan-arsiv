@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARHAN ARŞİVYUM</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#101114;color:#fff;font-family:Arial,sans-serif}
+header{background:#18191e;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292a30;gap:20px}
+.logo{font-size:25px;font-weight:bold;color:#ff4545}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:#ddd;text-decoration:none;transition:.3s}
+nav a:hover{color:#ff4545}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#25252d,#111114)}
+.hero h1{font-size:38px;margin-bottom:15px}
+.hero p{color:#aaa;font-size:16px;line-height:1.7}
+.container{padding:42px 7%}
+.section-title{font-size:26px;margin-bottom:22px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.toolbar input,.toolbar select{background:#1c1d23;color:white;border:1px solid #383942;padding:13px;border-radius:8px;font-size:15px;outline:none}
+.toolbar input{flex:1;min-width:220px}
+.toolbar input:focus,.toolbar select:focus{border-color:#ff4545}
+button{border:0;border-radius:8px;padding:12px 16px;background:#ff4545;color:white;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover{background:#e83232;transform:translateY(-1px)}
+button.secondary{background:#30313a}
+button.secondary:hover{background:#41434e}
+.category-row{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 25px}
+.category-btn{background:#24252d;color:#ddd;border:1px solid #383942}
+.category-btn.active{background:#ff4545;border-color:#ff4545;color:#fff}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:25px}
+.video-card{background:#1c1d23;border-radius:12px;overflow:hidden;transition:.25s;position:relative}
+.video-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px #0008}
+.video-card video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.video-info{padding:16px}
+.video-info h3{font-size:18px;margin-bottom:9px}
+.video-meta{color:#999;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-actions{display:flex;gap:8px;margin-top:13px}
+.card-actions button{padding:8px 11px;font-size:13px}
+.favorite-btn{background:#30313a}
+.favorite-btn.is-favorite{background:#a92f48}
+.empty{display:none;color:#aaa;padding:25px 0;text-align:center}
+.info-box{margin-top:42px;padding:20px;background:#18191e;border:1px solid #292a30;border-radius:12px;color:#aaa;font-size:14px;line-height:1.6}
+footer{background:#18191e;padding:25px;text-align:center;color:#777;margin-top:35px}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:1000;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex}
+.modal-box{width:min(100%,1100px);position:relative}
+.modal video{width:100%;max-height:78vh;background:#000;border-radius:10px}
+.modal h2{margin:12px 0 5px}
+.modal p{color:#aaa;font-size:14px}
+.close-modal{position:absolute;right:0;top:-45px;background:#30313a;font-size:20px;padding:8px 14px}
+@media(max-width:650px){header{flex-direction:column}.hero h1{font-size:28px}.container{padding:30px 5%}.toolbar{flex-direction:column}.toolbar input,.toolbar select{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">DARHAN ARŞİVYUM</div>
+  <nav>
+    <a href="#">Ana Sayfa</a>
+    <a href="#videolar">Videolar</a>
+    <a href="#hakkimizda">Hakkımızda</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Anılar Burada Yaşar. 🎬</h1>
+  <p>Arkadaşlarla yaşadığımız unutulmaz anlar, komik videolar ve güzel hatıralar...</p>
+</section>
+
+<main class="container" id="videolar">
+  <h2 class="section-title">🎥 Video Arşivi</h2>
+  <div class="toolbar">
+    <input type="search" id="videoSearch" placeholder="🔍 Video ara..." aria-label="Video ara">
+    <select id="dateSort" aria-label="Tarihe göre sırala">
+      <option value="newest">En yeniden eskiye</option>
+      <option value="oldest">En eskiden yeniye</option>
+    </select>
+    <select id="categoryFilter" aria-label="Kategori filtrele">
+      <option value="all">Tüm kategoriler</option>
+      <option value="Arkadaş ortamı">Arkadaş ortamı</option>
+      <option value="Komik anlar">Komik anlar</option>
+      <option value="Oyun">Oyun</option>
+      <option value="Diğer">Diğer</option>
+    </select>
+    <button class="secondary" id="showAllBtn" type="button">Tüm videolar</button>
+  </div>
+
+  <div class="category-row" id="categoryButtons">
+    <button class="category-btn active" data-category="all">Tümü</button>
+    <button class="category-btn" data-category="Arkadaş ortamı">Arkadaş ortamı</button>
+    <button class="category-btn" data-category="Komik anlar">Komik anlar</button>
+    <button class="category-btn" data-category="Oyun">Oyun</button>
+    <button class="category-btn" data-category="Diğer">Diğer</button>
+    <button class="category-btn" data-category="favorites">❤️ Favoriler</button>
+  </div>
+
+  <p class="empty" id="noResult">Bu aramaya uygun video bulunamadı.</p>
+  <div class="video-grid" id="videoGrid"></div>
+
+  <div class="info-box">
+    Arşiv yalnızca yönetici tarafından güncellenir; ziyaretçiler videoları izleyebilir ve kendi favori listelerini kaydedebilir.
+  </div>
+</main>
+
+<footer id="hakkimizda">© 2026 DARHAN ARŞİVYUM | Güzel anılar unutulmaz.</footer>
+
+<div class="modal" id="cinemaModal" role="dialog" aria-modal="true" aria-label="Sinema modu">
+  <div class="modal-box">
+    <button class="close-modal" id="closeModal" type="button" aria-label="Kapat">✕</button>
+    <video id="cinemaVideo" controls autoplay></video>
+    <h2 id="cinemaTitle"></h2>
+    <p id="cinemaDate"></p>
+  </div>
+</div>
+
+<script>
+// GitHub Releases'taki dosya bağlantılarını "url" alanına yaz.
+// Yerelde test ederken "videolar/Kalem.mp4" gibi yerel yol da verebilirsin.
+const VIDEOS = [
+  { id: "kalem", url: "videolar/Kalem.mp4", title: "Dublaj Cio Racon", date: "2026-12-07", category: "Komik anlar" },
+  { id: "tunahaninfaz", url: "videolar/tunahaninfaz.mp4", title: "Dublaj Cio Ağlama", date: "2026-12-07", category: "Komik anlar" },
+  { id: "video", url: "videolar/video.mp4", title: "Cinsel Gerilim", date: "2026-12-01", category: "Diğer" },
+  { id: "teslimolayi", url: "videolar/teslimolayı.mp4", title: "Teslim Olmama Olayı", date: "2025-07-07", category: "Arkadaş ortamı" },
+  { id: "drh", url: "videolar/drh.mp4", title: "Dublaj Bira Kavga Olayı", date: "2026-12-01", category: "Arkadaş ortamı" },
+  { id: "panky", url: "videolar/panky.mp4", title: "Panky Olayı", date: "2026-12-01", category: "Diğer" }
+];
+
+const grid = document.getElementById("videoGrid");
+const searchInput = document.getElementById("videoSearch");
+const dateSort = document.getElementById("dateSort");
+const categoryFilter = document.getElementById("categoryFilter");
+const noResult = document.getElementById("noResult");
+const modal = document.getElementById("cinemaModal");
+const cinemaVideo = document.getElementById("cinemaVideo");
+
+let activeCategory = "all";
+let favorites = JSON.parse(localStorage.getItem("darhanFavorites") || "[]");
+
+function saveFavorites() {
+  localStorage.setItem("darhanFavorites", JSON.stringify(favorites));
+}
+
+function formatDateTR(isoDate) {
+  if (!isoDate) return "";
+  return isoDate.split("-").reverse().join(".");
+}
+
+function openCinema(item) {
+  cinemaVideo.src = item.url;
+  document.getElementById("cinemaTitle").textContent = item.title;
+  document.getElementById("cinemaDate").textContent = formatDateTR(item.date);
+  modal.classList.add("open");
+  cinemaVideo.play().catch(() => {});
+}
+
+function closeCinema() {
+  cinemaVideo.pause();
+  cinemaVideo.removeAttribute("src");
+  cinemaVideo.load();
+  modal.classList.remove("open");
+}
+
+function renderVideos() {
+  const query = searchInput.value.toLocaleLowerCase("tr-TR").trim();
+  const selectedCategory = categoryFilter.value;
+
+  const list = [...VIDEOS].sort((a, b) => {
+    const da = a.date || "2000-01-01";
+    const db = b.date || "2000-01-01";
+    return dateSort.value === "oldest" ? da.localeCompare(db) : db.localeCompare(da);
+  });
+
+  const filtered = list.filter(item => {
+    const matchesText = item.title.toLocaleLowerCase("tr-TR").includes(query);
+    const matchesCategory =
+      activeCategory === "all" ||
+      (activeCategory === "favorites" ? favorites.includes(item.id) : item.category === activeCategory);
+    const matchesSelect = selectedCategory === "all" || item.category === selectedCategory;
+    return matchesText && matchesCategory && matchesSelect;
+  });
+
+  grid.innerHTML = "";
+  noResult.style.display = filtered.length === 0 ? "block" : "none";
+
+  filtered.forEach(item => {
+    const isFav = favorites.includes(item.id);
+
+    const card = document.createElement("article");
+    card.className = "video-card";
+
+    const video = document.createElement("video");
+    video.controls = true;
+    video.preload = "metadata";
+    const source = document.createElement("source");
+    source.src = item.url;
+    source.type = "video/mp4";
+    video.appendChild(source);
+
+    const info = document.createElement("div");
+    info.className = "video-info";
+
+    const h3 = document.createElement("h3");
+    h3.textContent = item.title;
+
+    const meta = document.createElement("div");
+    meta.className = "video-meta";
+    const catSpan = document.createElement("span");
+    catSpan.textContent = item.category;
+    const dateSpan = document.createElement("span");
+    dateSpan.textContent = formatDateTR(item.date);
+    meta.append(catSpan, dateSpan);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.className = "favorite-btn" + (isFav ? " is-favorite" : "");
+    favBtn.textContent = isFav ? "♥ Favorilerde" : "♡ Favorilere ekle";
+    favBtn.addEventListener("click", () => {
+      favorites = favorites.includes(item.id)
+        ? favorites.filter(x => x !== item.id)
+        : [...favorites, item.id];
+      saveFavorites();
+      renderVideos();
+    });
+
+    const cinemaBtn = document.createElement("button");
+    cinemaBtn.type = "button";
+    cinemaBtn.className = "secondary";
+    cinemaBtn.textContent = "⛶ Sinema modu";
+    cinemaBtn.addEventListener("click", () => openCinema(item));
+
+    actions.append(favBtn, cinemaBtn);
+    info.append(h3, meta, actions);
+    card.append(video, info);
+    grid.appendChild(card);
+  });
+
+  document.querySelectorAll(".category-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.category === activeCategory);
+  });
+}
+
+document.getElementById("closeModal").addEventListener("click", closeCinema);
+modal.addEventListener("click", e => { if (e.target === modal) closeCinema(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCinema(); });
+
+document.querySelectorAll(".category-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeCategory = btn.dataset.category;
+    categoryFilter.value = "all";
+    renderVideos();
+  });
+});
+
+searchInput.addEventListener("input", renderVideos);
+dateSort.addEventListener("change", renderVideos);
+categoryFilter.addEventListener("change", () => {
+  activeCategory = "all";
+  renderVideos();
+});
+
+document.getElementById("showAllBtn").addEventListener("click", () => {
+  searchInput.value = "";
+  categoryFilter.value = "all";
+  activeCategory = "all";
+  renderVideos();
+});
+
+renderVideos();
+</script>
+</body>
+</html>
